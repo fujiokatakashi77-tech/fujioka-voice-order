@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藤岡食堂｜語音點餐</title>
+<style>
+:root{font-family:Arial,"Noto Sans TC",sans-serif;color:#20352b;background:#f2f5f3}
+*{box-sizing:border-box}
+body{margin:0;padding:18px}
+main{max-width:620px;margin:0 auto;background:#fff;border:1px solid #d7e2da;border-radius:16px;padding:20px;box-shadow:0 4px 18px #20352b12}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:#64756b;font-size:14px;margin:0 0 20px}
+button{border:0;border-radius:12px;padding:14px 18px;font-size:17px;font-weight:700;cursor:pointer}
+#start{background:#205b43;color:white;width:100%}
+#stop{background:#e8eee9;color:#20352b;width:100%;margin-top:9px}
+#status{padding:12px;border-radius:10px;background:#f2f5f3;margin:16px 0;font-size:14px}
+label{display:block;font-weight:700;margin:16px 0 7px}
+textarea{width:100%;min-height:105px;border:1px solid #b9c9be;border-radius:10px;padding:12px;font:18px/1.5 Arial,"Noto Sans TC",sans-serif}
+#parsed{background:#f7faf8;border:1px solid #d7e2da;border-radius:10px;padding:12px;min-height:54px;white-space:pre-wrap}
+.note{font-size:13px;color:#68776e;line-height:1.55;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1}
+#copy{background:#205b43;color:white}
+#clear{background:#e8eee9;color:#20352b}
+</style>
+</head>
+<body>
+<main>
+  <h1>藤岡食堂｜語音點餐</h1>
+  <p class="sub">台灣華語（繁體中文）語音輸入測試</p>
+
+  <button id="start">🎙️ 開始說話</button>
+  <button id="stop" disabled>停止聆聽</button>
+
+  <div id="status" role="status">狀態：尚未開始</div>
+
+  <label for="transcript">辨識文字（可直接修改）</label>
+  <textarea id="transcript" placeholder="例如：紅茶兩杯、火腿蛋吐司一份"></textarea>
+
+  <label>解析結果預覽</label>
+  <div id="parsed">尚未輸入內容</div>
+
+  <div class="row" style="margin-top:14px">
+    <button id="copy">複製辨識文字</button>
+    <button id="clear">清除</button>
+  </div>
+
+  <p class="note">
+    本程式目前是獨立測試版：只負責語音辨識與文字確認，不會修改或操作 POS v14，也不會自動加入購物車。<br>
+    語音辨識使用瀏覽器提供的語音服務；不同裝置及瀏覽器支援程度不同。若 iPad Safari 無法辨識，下一步會改接獨立的雲端語音辨識服務。
+  </p>
+</main>
+<script>
+(() => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const start = document.getElementById('start');
+  const stop = document.getElementById('stop');
+  const status = document.getElementById('status');
+  const transcript = document.getElementById('transcript');
+  const parsed = document.getElementById('parsed');
+  let recognition = null;
+
+  function preview(text) {
+    const cleaned = text.trim();
+    if (!cleaned) {
+      parsed.textContent = '尚未輸入內容';
+      return;
+    }
+    // First-stage preview only: keep the recognized wording intact.
+    // Product/quantity matching will be connected to the POS menu in the next stage.
+    parsed.textContent = '待確認內容：\n' + cleaned;
+  }
+
+  transcript.addEventListener('input', () => preview(transcript.value));
+
+  if (!SpeechRecognition) {
+    status.textContent = '狀態：此瀏覽器不支援內建語音辨識。可先手動輸入文字。';
+    start.disabled = true;
+    start.style.opacity = '.55';
+  } else {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'zh-TW';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+      status.textContent = '狀態：正在聆聽台灣華語…';
+      start.disabled = true;
+      stop.disabled = false;
+    };
+    recognition.onresult = (event) => {
+      let finalText = '';
+      let interimText = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const piece = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += piece;
+        else interimText += piece;
+      }
+      const current = finalText + interimText;
+      transcript.value = current;
+      preview(current);
+    };
+    recognition.onerror = (event) => {
+      status.textContent = '狀態：辨識發生問題（' + event.error + '）。請確認麥克風權限與網路連線。';
+    };
+    recognition.onend = () => {
+      start.disabled = false;
+      stop.disabled = true;
+      if (!status.textContent.includes('問題') && !status.textContent.includes('不支援')) {
+        status.textContent = '狀態：聆聽已停止';
+      }
+    };
+    start.addEventListener('click', () => {
+      try { recognition.start(); }
+      catch (e) { status.textContent = '狀態：無法啟動，請稍後再試。'; }
+    });
+    stop.addEventListener('click', () => recognition.stop());
+  }
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(transcript.value);
+      status.textContent = '狀態：辨識文字已複製';
+    } catch (e) {
+      transcript.focus();
+      transcript.select();
+      status.textContent = '狀態：請手動複製選取的文字';
+    }
+  });
+  document.getElementById('clear').addEventListener('click', () => {
+    transcript.value = '';
+    preview('');
+    status.textContent = '狀態：內容已清除';
+  });
+})();
+</script>
+</body>
+</html>
