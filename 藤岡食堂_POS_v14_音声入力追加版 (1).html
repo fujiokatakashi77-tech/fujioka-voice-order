@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>藤岡食堂 POSレジ</title>
+<style>
+:root{--navy:#294765;--orange:#f18a16;--cream:#fff8e9;--line:#e5d5b8}
+*{box-sizing:border-box}body{margin:0;background:#f4f0e7;color:#202a35;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#fffaf0;border-bottom:2px solid var(--line)}
+.brand{font-size:clamp(24px,3vw,36px);font-weight:950;letter-spacing:3px}.slogan{color:#e87513;font-weight:900}
+.headright{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid #d7c7a8;border-radius:10px;background:#fff;padding:8px 11px;font-weight:750;color:#202a35}
+button.active,.orange{background:var(--orange);color:white;border-color:#d36d0b}
+input,select{border:1px solid #cfcfcf;border-radius:8px;padding:9px;background:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,37%);gap:12px;padding:12px;max-width:1800px;margin:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.tabs button{background:#fff3dc;color:#202a35;border:1px solid #d7c7a8}
+.tabs button.active{background:var(--navy);color:#ffffff;border-color:#1a3047}
+#search{width:100%;margin-bottom:0;min-width:0}.search-voice-row{display:flex;gap:6px;align-items:center;margin-bottom:9px}.search-voice-row #search{flex:1}.voice-btn{flex:0 0 52px;width:52px;height:44px;padding:4px;border-radius:10px;background:#087fe5;color:#fff;border:2px solid #075fba;font-size:22px}.voice-btn.listening{background:#d93025;border-color:#a91e16;animation:voicePulse 1s infinite alternate}@keyframes voicePulse{to{box-shadow:0 0 0 5px #d9302530}}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px}
+.drink-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:9px;align-items:start}
+.drink-card{background:#fffdf8;border:1px solid #cfe5d8;border-radius:12px;padding:10px;box-shadow:0 1px 3px #0000000d}
+.drink-title{font-weight:900;font-size:16px;padding:2px 3px 8px;border-bottom:1px solid #e5eee8;margin-bottom:8px;color:#245b48}
+.drink-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.drink-size{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:9px;background:#f0faf4;border:1px solid #c8e5d4;min-width:0}
+.drink-size span{font-size:12px;color:#52675c}.drink-size b{font-size:17px;color:#b33b24}
+.drink-size:active{background:#d9f2e3}
+.drink-empty{color:#8a8a8a;font-size:13px}
+.product{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;min-height:52px;background:#fffdf8;border:1px solid var(--line);border-radius:10px}
+.product .price{color:#bd3d20;white-space:nowrap;font-weight:900}
+#order{background:white;border:2px solid var(--navy);border-radius:14px;overflow:hidden;align-self:start;position:sticky;top:8px}
+.orderhead{background:var(--navy);color:white;text-align:center;font-size:20px;font-weight:900;padding:11px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;padding:9px;background:#fff7e6;border-bottom:1px solid var(--line);align-items:center}
+.list{max-height:38vh;overflow:auto;padding:7px}.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;padding:8px 3px;border-bottom:1px solid #eee}
+.line small{display:block;color:#777}.qty{display:flex;gap:4px;align-items:center}.qty button{padding:2px 8px}.del{color:#b22}
+.totals{padding:9px 13px;background:#f7f9fc;border-top:1px solid #ddd}.totalrow{display:flex;justify-content:space-between;padding:3px 0}.grand{font-size:27px;font-weight:950;color:#d22;border-top:1px solid #ddd;margin-top:5px;padding-top:7px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}.actions button{padding:5px 2px;font-size:12px}.actions .checkout{grid-column:1/-1;padding:8px;font-size:16px;background:#e87528;color:white;border:0}
+.smallnote{font-size:11px;color:#796d5a;padding:6px 10px}
+.modalback{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal{background:white;border-radius:14px;max-width:720px;width:100%;max-height:85vh;overflow:auto;padding:16px;box-shadow:0 12px 40px #0004}.modal h2{margin:0 0 12px}.modal table{width:100%;border-collapse:collapse}.modal td,.modal th{padding:7px;border-bottom:1px solid #ddd;text-align:left}.modal .close{float:right}.modalactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wingFlavor{background:#fff4dc;border:1px solid #e5bd79;color:#513b20}.set-drink-note{background:#eff8f1;border:1px solid #cce5d2;border-radius:9px;padding:10px;margin:10px 0}.set-drink-select{width:100%;padding:12px;margin-top:5px}
+.setdrink-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin:12px 0}
+.setdrink-card{border:1px solid #cfe5d8;background:#fbfffc;border-radius:12px;padding:10px}
+.setdrink-name{font-weight:900;color:#245b48;margin-bottom:8px}
+.setdrink-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.setdrink-choice{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;background:#f0faf4;border:2px solid #c8e5d4;border-radius:10px;min-width:0}
+.setdrink-choice b{font-size:16px}.setdrink-choice small{font-size:11px;color:#8a4a24;font-weight:800}
+.setdrink-choice.selected{border-color:#e87528;background:#fff0dc;box-shadow:0 0 0 2px #f6c28b}
+.setdrink-summary{background:#fff7e6;border:1px solid #f0d6a9;border-radius:10px;padding:11px;margin:10px 0;font-weight:800}
+.setdrink-search{width:100%;padding:11px;margin:8px 0}
+.addon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.addon-choice{padding:14px;font-size:16px;font-weight:900;background:#fff8eb;border:1px solid #e5bd79;border-radius:10px;color:#513b20}
+.addon-choice:active{background:#f18a16;color:white}
+.product-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;min-width:0}
+.product-actions button{width:100%;min-width:0;padding:8px 4px;font-size:clamp(11px,1vw,14px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;border-radius:9px}
+.toast-product{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px!important;align-items:stretch!important;min-width:0}
+.toast-product .toast-order-btn{display:flex;width:100%;min-width:0;justify-content:space-between;align-items:center;gap:6px;border:0;background:transparent;padding:3px 2px;text-align:left;font-weight:850}
+.toast-product .toast-order-btn span:first-child{min-width:0;overflow-wrap:anywhere}
+.toast-product .product-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crust-addon-btn{background:#eaf8e8;border-color:#91c98a;color:#28652d}
+@media(max-width:520px){.toast-product .product-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.toast-product .product-actions button{font-size:11px;padding:8px 2px}}
+.product-order-btn{background:#e8f5e9;border:1px solid #9bc8a5;color:#246b4a}
+.product-addon-btn{background:#fff0d8;border:1px solid #e5ad58;color:#8a4a24}
+.product-reduce-btn{background:#eaf2ff;border:1px solid #9db9e6;color:#294765}
+.addon-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0}
+.addon-option{display:flex;align-items:center;gap:7px;padding:10px;border:1px solid #e5bd79;border-radius:9px;background:#fffaf0;font-weight:800}
+.addon-option input{width:18px;height:18px}
+.history-card{border:1px solid #ddd;border-radius:10px;padding:10px;margin:9px 0;background:#fffdf8}
+.history-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.history-actions button{font-size:12px;padding:6px 9px}
+.ticket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.ticket-card{border:2px solid #e5bd79;background:#fff4cc;border-radius:12px;padding:12px;min-height:150px}.ticket-card.done{border-color:#75b98a;background:#e7f6eb}.ticket-card h3{font-size:26px;margin:0 0 6px}.ticket-card button{width:100%;margin-top:10px;background:#246b4a;color:white;border:0}.ticket-empty{border:2px dashed #d8d0c1;border-radius:12px;padding:12px;text-align:center;color:#999;min-height:150px}@media(max-width:600px){.ticket-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:900px){main{grid-template-columns:1fr}#order{position:static}.list{max-height:280px}}
+@media print{header,#catalog,.actions,.smallnote,.no-print{display:none!important}body{background:white}main{display:block;padding:0}#order{border:0;position:static}.list{max-height:none}.orderhead{background:white;color:black;border-bottom:1px solid #333}}
+</style></head>
+<body>
+<header>
+ <div class="brand">🍚 藤岡食堂</div><div class="slogan">美味・健康・滿足！</div>
+ <div class="headright">
+  <span id="clock"></span>
+  <button id="orderTypeBtn" type="button" class="active" style="padding:10px 14px;font-weight:900">內用・桌號 1　▼</button>
+  <label style="display:none">桌號 <input id="table" type="number" min="1" value="1" style="width:65px"></label>
+  <button id="dine" class="active" style="display:none">內用</button><button id="takeout" style="display:none">外帶</button>
+  <button id="historyBtn">履歴</button><button id="exportBtn">CSV出力</button><button id="takeoutTicketsBtn" class="orange">外帶傳票</button>
+ </div>
+</header>
+<main>
+<section id="catalog">
+ <div class="tabs" id="cats"></div>
+ <div class="search-voice-row"><input id="search" placeholder="商品名を検索（中国語で検索できます）"><button type="button" id="voiceInputBtn" class="voice-btn" title="語音輸入" aria-label="語音輸入">🎤</button></div>
+ <div class="products" id="products"></div>
+</section>
+<aside id="order">
+ <div class="orderhead">點單明細 / 注文一覧　<span id="orderno">#0001</span></div>
+ <div class="meta"><b id="modeLabel">內用</b><span id="tableLabel">桌號：1</span><b id="ticketLabel" style="color:#c62828"></b><span id="status">未結帳</span></div>
+ <div class="list" id="orderLines"><p style="text-align:center;color:#888">左側の商品をタップして注文を追加</p></div>
+ <div class="totals">
+  <div class="totalrow"><span>小計</span><b id="subtotal">NT$ 0</b></div>
+  <div class="totalrow"><label>折扣（元） <input id="discount" type="number" min="0" value="0" style="width:80px;padding:4px"></label><b id="discountView">- NT$ 0</b></div>
+  <div class="totalrow"><label>服務費（%） <input id="feeRate" type="number" min="0" max="100" value="0" style="width:65px;padding:4px"></label><b id="service">NT$ 0</b></div>
+  <div class="totalrow grand"><span>合計</span><span id="grand">NT$ 0</span></div>
+ </div>
+ <div class="actions">
+  <button id="clear">清空全部</button><button id="undo">取消最後一項</button>
+  <button id="print">列印單據</button><button id="settings">設定</button>
+  <button class="checkout" id="checkout">✓ 確定結帳</button>
+ </div>
+ <div class="smallnote">※ 支払方法：現金のみ。会計確定と売上保存はこのブラウザ内で行います。</div>
+ <section id="kitchenManager" style="border-top:2px solid #d8e6dc;background:#f8fcf9;padding:10px">
+  <div style="font-weight:900;color:#246b4a;margin-bottom:6px">現在調理中</div>
+  <div id="pendingOrders" style="display:grid;gap:6px"></div>
+ </section>
+</aside>
+</main>
+<div class="modalback" id="modalBack"><div class="modal"><button class="close" id="closeModal">閉じる ✕</button><div id="modalContent"></div></div></div>
+<iframe name="sheetTransport" style="display:none"></iframe>
+<form id="sheetForm" method="post" target="sheetTransport" style="display:none">
+ <input name="action"><input name="payload">
+</form>
+<script>
+const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw8PeU7U28sY4dgy191mID6LEy3VA3Alb-fcGA6uE9VAdvhj6YWzsqeky2XUVdoa06n/exec";
+const menu = [
+{cat:"吐司／漢堡／總匯",items:[
+["蛋（吐司）",30],["蛋（漢堡）",35],["起司蛋（吐司）",40],["起司蛋（漢堡）",45],["火腿蛋（吐司）",40],["火腿蛋（漢堡）",45],["玉米蛋（吐司）",40],["玉米蛋（漢堡）",45],["肉鬆蛋（吐司）",45],["肉鬆蛋（漢堡）",50],["培根蛋（吐司）",45],["培根蛋（漢堡）",50],["薯餅蛋（吐司）",50],["薯餅蛋（漢堡）",55],["薯餅蛋（總匯）",80],["蛋沙拉（吐司）",50],["蛋沙拉（漢堡）",55],["玉米蛋沙拉（吐司）",50],["玉米蛋沙拉（漢堡）",55],["燻雞洋蔥（吐司）",55],["燻雞洋蔥（漢堡）",60],["燻雞洋蔥（總匯）",85],["鮪魚蛋（吐司）",55],["鮪魚蛋（漢堡）",60],["鮪魚蛋（總匯）",85],["洋蔥鮪魚蛋（吐司）",55],["洋蔥鮪魚蛋（漢堡）",60],["洋蔥鮪魚蛋（總匯）",85],["玉米鮪魚（吐司）",60],["玉米鮪魚（漢堡）",65],["玉米鮪魚（總匯）",90],["燻雞玉米蛋（吐司）",60],["燻雞玉米蛋（漢堡）",65],["燻雞玉米蛋（總匯）",90],["手作豬肉可樂餅蛋（吐司）",60],["手作豬肉可樂餅蛋（漢堡）",65],["手作豬肉可樂餅蛋（總匯）",90],["香檸雞柳蛋（吐司）",65],["香檸雞柳蛋（漢堡）",70],["日式燒肉豬五花蛋（吐司）",65],["日式燒肉豬五花蛋（漢堡）",70],["日式燒肉豬五花蛋（總匯）",95],["泡菜豬五花蛋（吐司）",80],["泡菜豬五花蛋（漢堡）",85],["泡菜豬五花蛋（總匯）",110],["卡啦雞腿蛋原味（吐司）",80],["卡啦雞腿蛋原味（漢堡）",85],["卡啦雞腿蛋原味（總匯）",110],["卡啦雞腿蛋辣味（吐司）",80],["卡啦雞腿蛋辣味（漢堡）",85],["卡啦雞腿蛋辣味（總匯）",110],["手作日式純豬肉漢堡排蛋（吐司）",90],["手作日式純豬肉漢堡排蛋（漢堡）",95],["手作日式純豬肉漢堡排蛋（總匯）",120],["手作純牛肉漢堡排蛋（吐司）",95],["手作純牛肉漢堡排蛋（漢堡）",100],["手作純牛肉漢堡排蛋（總匯）",125],["照燒雞肉蛋（吐司）",95],["照燒雞肉蛋（漢堡）",100],["照燒雞肉蛋（總匯）",125],["日式燒雞肉蛋（吐司）",100],["日式燒雞肉蛋（漢堡）",105],["日式燒雞肉蛋（總匯）",130],["雙起司炸豬排蛋（吐司）",115],["雙起司炸豬排蛋（漢堡）",120],["雙起司炸豬排蛋（總匯）",145]
+]},
+{cat:"湯品",items:[["玉米濃湯（小）",30],["玉米濃湯（大）",50],["蘑菇濃湯（小）",35],["蘑菇濃湯（大）",70]]},
+{cat:"蛋餅／蔥抓餅／捲餅",items:[
+["原味蛋餅",30],["原味蔥抓餅",45],["起司蛋餅",40],["起司蔥抓餅",55],["火腿蛋餅",40],["火腿蔥抓餅",55],["玉米蛋餅",40],["玉米蔥抓餅",55],["蔬菜蛋餅",40],["蔬菜蔥抓餅",55],["泡菜蛋餅",45],["泡菜蔥抓餅",60],["肉鬆蛋餅",45],["肉鬆蔥抓餅",60],["培根蛋餅",45],["培根蔥抓餅",60],["蘿蔔糕蛋餅",45],["蘿蔔糕蔥抓餅",60],["燻雞洋蔥蛋餅",45],["燻雞洋蔥蔥抓餅",60],["燻雞洋蔥捲餅",90],["鮪魚蛋餅",45],["鮪魚蔥抓餅",60],["鮪魚捲餅",90],["洋蔥鮪魚蛋餅",45],["洋蔥鮪魚蔥抓餅",60],["洋蔥鮪魚捲餅",90],["玉米鮪魚蛋餅",50],["玉米鮪魚蔥抓餅",65],["玉米鮪魚捲餅",95],["燻雞玉米蛋餅",50],["燻雞玉米蔥抓餅",65],["燻雞玉米捲餅",95],["薯餅蛋餅",50],["薯餅蔥抓餅",65],["熱狗蛋餅",50],["熱狗蔥抓餅",65],["皮蛋蛋餅",55],["皮蛋蔥抓餅",70],["手作豬肉可樂餅蛋餅",60],["手作豬肉可樂餅蔥抓餅",75],["日式燒肉豬五花蛋餅",65],["日式燒肉豬五花蔥抓餅",80],["日式燒肉豬五花捲餅",95],["香檸雞柳蛋餅",65],["香檸雞柳蔥抓餅",80],["香檸雞柳捲餅",95],["泡菜豬五花蛋餅",80],["泡菜豬五花蔥抓餅",95],["泡菜豬五花捲餅",115],["卡啦雞腿原味蛋餅",80],["卡啦雞腿原味蔥抓餅",95],["卡啦雞腿原味捲餅",115],["卡啦雞腿辣味蛋餅",80],["卡啦雞腿辣味蔥抓餅",95],["卡啦雞腿辣味捲餅",115],["照燒雞肉蛋餅",95],["照燒雞肉蔥抓餅",110],["照燒雞肉捲餅",125],["日式燒肉雞肉蛋餅",100],["日式燒肉雞肉蔥抓餅",115],["日式燒肉雞肉捲餅",130]
+]},
+{cat:"法式吐司",items:[["原味法式吐司",40],["巧克力法式吐司",50],["草莓法式吐司",50],["花生法式吐司",50],["煉乳法式吐司",50],["火腿法式吐司",50],["起司法式吐司",50],["肉鬆法式吐司",55],["鮪魚法式吐司",65],["洋蔥燻雞法式吐司",65]]},
+{cat:"單品",items:[["熱狗",15],["薯餅",20],["洋蔥圈（6個）",30],["手作豬肉可樂餅",30],["細薯",30],["蔥抓餅",30],["雞柳條（2條）",35],["雞塊（5個）",40],["脆雞球（8粒）",40],["帶皮脆薯塊",40],["脆薯條",40],["蘿蔔糕",45],["原味卡拉雞腿堡",45],["辣味卡拉雞腿堡",45],["手羽先（單支）",55],["加蛋",60],["豬肉漢堡排",70],["牛肉漢堡排",75],["炸豬排",95]]},
+{cat:"加料區",items:[["美生菜",5],["小黃瓜（加料）",5],["洋蔥（加料）",5],["火腿",10],["玉米（加料）",10],["加起司",10],["培根",15],["肉鬆（加料）",15],["散蛋",15],["半熟蛋",15],["全熟蛋",15],["雙層蛋",15]]},
+{cat:"抹醬吐司／厚片",items:[["巧克力抹醬吐司",20],["巧克力厚片",30],["草莓抹醬吐司",20],["草莓厚片",30],["花生醬抹醬吐司",20],["花生醬厚片",30],["花生顆粒抹醬吐司",20],["花生顆粒厚片",30],["奶油抹醬吐司",20],["奶油厚片",30],["煉乳抹醬吐司",20],["煉乳厚片",30],["榛果巧克力抹醬吐司",25],["榛果巧克力厚片",35],["奶酥抹醬吐司",25],["奶酥厚片",35],["藍莓抹醬吐司",25],["藍莓厚片",35],["蒜香抹醬吐司",30],["蒜香厚片",40]]},
+{cat:"蛋類",items:[["荷包蛋",15],["散蛋",15],["水煮蛋",15],["半熟蛋",15],["全熟蛋",15],["火腿蛋（蛋類）",25],["起司蛋（蛋類）",25],["玉米蛋（蛋類）",25],["蔬菜蛋",25],["熱狗蛋",25],["鮪魚蛋（蛋類）",30],["培根蛋（蛋類）",30],["泡菜蛋",35]]},
+{cat:"飲料",items:[
+["紅茶（小）",20],["紅茶（中）",25],["紅茶（大）",30],["冰綠茶（無糖）（小）",20],["冰綠茶（無糖）（中）",25],["冰綠茶（無糖）（大）",30],["冰烏龍茶（無糖）（小）",20],["冰烏龍茶（無糖）（中）",25],["冰烏龍茶（無糖）（大）",30],["豆漿（無糖）（小）",20],["豆漿（無糖）（中）",25],["豆漿（無糖）（大）",30],["豆漿（小）",20],["豆漿（中）",25],["豆漿（大）",30],["豆漿紅茶（小）",20],["豆漿紅茶（中）",25],["豆漿紅茶（大）",30],["無糖豆漿紅茶（小）",20],["無糖豆漿紅茶（中）",25],["無糖豆漿紅茶（大）",30],["奶茶（小）",25],["奶茶（中）",30],["奶茶（大）",35],["綠奶茶（無糖）（小）",25],["綠奶茶（無糖）（中）",30],["綠奶茶（無糖）（大）",35],["烏龍奶茶（無糖）（小）",25],["烏龍奶茶（無糖）（中）",30],["烏龍奶茶（無糖）（大）",35],["咖啡（小）",25],["咖啡（中）",30],["咖啡（大）",35],["牛乳紅茶（小）",40],["牛乳紅茶（中）",45],["牛乳紅茶（大）",50],["牛乳綠茶（無糖）（小）",40],["牛乳綠茶（無糖）（中）",45],["牛乳綠茶（無糖）（大）",50],["牛乳烏龍茶（無糖）（小）",40],["牛乳烏龍茶（無糖）（中）",45],["牛乳烏龍茶（無糖）（大）",50],["牛乳豆漿（小）",40],["牛乳豆漿（中）",45],["牛乳豆漿（大）",50],["無糖豆漿牛乳（小）",40],["無糖豆漿牛乳（中）",45],["無糖豆漿牛乳（大）",50],["阿華田（小）",40],["阿華田（中）",45],["阿華田（大）",55],["牛乳咖啡（小）",45],["牛乳咖啡（中）",50],["牛乳咖啡（大）",55],["牛乳阿華田（小）",60],["牛乳阿華田（中）",65],["牛乳阿華田（大）",75]
+]},
+{cat:"特選套餐",items:[["1號 大阪燒風培根蛋餅餐",120],["2號 手作日式純豬肉漢堡排蛋堡餐",150],["3號 手作日式純牛肉漢堡排蛋堡餐",155],["4號 大阪燒風炒麵餐",180],["大阪燒風炒麵（單品）",135],["5號 雙起司炸豬排蛋漢堡餐",175],["6號 名古屋風炸雞翅餐",160]]},
+{cat:"大阪燒風培根蛋餅",items:[["原味",65],["起司",75],["玉米",75],["泡菜",85],["豬五花",95],["泡菜豬五花",115]]},
+{cat:"焗烤",items:[["玉米（厚片）",60],["玉米（墨西哥餅）",80],["火腿（厚片）",60],["火腿（墨西哥餅）",95],["培根（厚片）",65],["培根（墨西哥餅）",100],["燻雞洋蔥（厚片）",85],["燻雞洋蔥（墨西哥餅）",110],["洋蔥鮪魚（厚片）",85],["洋蔥鮪魚（墨西哥餅）",110],["玉米鮪魚（厚片）",90],["玉米鮪魚（墨西哥餅）",115],["大阪燒風培根（厚片）",100],["大阪燒風培根（墨西哥餅）",125],["豬肉培根（墨西哥餅・要確認）",155]]}
+];
+const CAT_ORDER=["吐司","漢堡","總匯","蛋餅","蔥抓餅","捲餅","法式吐司","抹醬吐司","厚片","特選套餐","大阪燒風培根蛋餅","焗烤","單品","蛋類","飲料","加料區","湯品","全部"];
+const ADDON_TARGETS=["吐司","漢堡","總匯","蛋餅","蔥抓餅","捲餅","法式吐司"];
+const $=id=>document.getElementById(id),money=n=>"NT$ "+Math.round(n).toLocaleString();
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let sales=read("fujioka_sales",[]),orderNo=read("fujioka_order_no",1),cart=[],mode="內用",payment="現金",selected="吐司",orderSetupDone=false,pickupTime="",takeoutType="店頭",phoneLast4="",reservationNo="";
+function save(){localStorage.setItem("fujioka_sales",JSON.stringify(sales));localStorage.setItem("fujioka_order_no",JSON.stringify(orderNo))}
+function allItems(){
+ return menu.flatMap(c=>c.items.map(([name,price])=>{
+  let cat=c.cat;
+  if(cat==="吐司／漢堡／總匯")cat=name.includes("總匯")?"總匯":name.includes("漢堡")?"漢堡":"吐司";
+  else if(cat==="抹醬吐司／厚片")cat=name.includes("厚片")?"厚片":"抹醬吐司";
+  else if(cat==="蛋餅／蔥抓餅／捲餅")cat=name.endsWith("蔥抓餅")?"蔥抓餅":name.endsWith("捲餅")?"捲餅":"蛋餅";
+  return {cat,name,price};
+ }));
+}
+function renderCats(){
+ const existing=new Set(allItems().map(x=>x.cat));
+ const cats=CAT_ORDER.filter(c=>c==="全部"||existing.has(c));
+ [...existing].forEach(c=>{if(!cats.includes(c))cats.splice(cats.length-1,0,c);});
+ $("cats").innerHTML=cats.map(c=>'<button type="button" class="'+(c===selected?"active":"")+'">'+c+'</button>').join("");
+ $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.textContent;renderCats();renderProducts()});
+}
+function chooseAddonTarget(name,price){
+ const cleanName=name.replace(/（加料）$/,"");
+ const btns=ADDON_TARGETS.map(t=>'<button type="button" class="addon-choice" data-target="'+t+'">'+t+'</button>').join("");
+ modal('<h2>'+cleanName+' — 選擇加料品項</h2><p>請選擇要加料的餐點種類：</p><div class="addon-grid">'+btns+'</div><div class="modalactions"><button type="button" id="cancelAddon" style="flex:1;padding:12px">取消</button></div>');
+ $("cancelAddon").onclick=()=>$("modalBack").style.display="none";
+ $("modalContent").querySelectorAll(".addon-choice").forEach(b=>b.onclick=()=>{
+  $("modalBack").style.display="none";
+  beginOrderSetup(()=>add(cleanName+"（"+b.dataset.target+"）",price));
+ });
+}
+const addonItems=menu.find(c=>c.cat==="加料區").items;
+function updateOrderTypeDisplay(){
+ // 注文方法をまだ選んでいない初期状態（起動時・会計後）は選択ボタン表示に戻す。
+ if(!orderSetupDone){
+  $("orderTypeBtn").textContent="內用・外帶　▼";
+  $("modeLabel").textContent="內用・外帶";
+  $("tableLabel").textContent="";
+  $("ticketLabel").textContent="";
+  $("dine").classList.remove("active");$("takeout").classList.remove("active");
+  return;
+ }
+ const text=mode==="內用"?"內用・桌號 "+($("table").value||"1"):"外帶・"+takeoutType+(phoneLast4?"・"+phoneLast4:"")+(pickupTime?"・預約 "+pickupTime:"");
+ $("orderTypeBtn").textContent=text+"　▼";
+ $("modeLabel").textContent=mode==="外帶"?("外帶・"+takeoutType+(pickupTime?"（預約）":"")):"內用";
+ $("tableLabel").textContent=mode==="內用"?"桌號："+($("table").value||"1"):(takeoutType==="電話"?"電話末四碼："+(phoneLast4||"未入力"):"外帶・店頭")+(pickupTime?"／預約 "+pickupTime:"");
+ const ticketPreviewNo=mode==="外帶"?getNextTicketNumber():null;
+ $("ticketLabel").textContent=ticketPreviewNo!==null?"傳票 "+ticketPreviewNo+"號":"";
+ $("dine").classList.toggle("active",mode==="內用");$("takeout").classList.toggle("active",mode==="外帶");
+}
+function showReservationPopup(onReady){
+ const tableButtons=[1,2,3,7,11,13].map(n=>'<button type="button" class="setup-table" data-table="'+n+'" style="padding:13px;font-size:21px">'+n+'</button>').join('');
+ const keys=[1,2,3,4,5,6,7,8,9,"清除",0,"⌫"].map(n=>'<button type="button" data-phone-key="'+n+'" style="padding:11px;font-size:19px">'+n+'</button>').join('');
+ const previewTicket=()=>{const n=getNextTicketNumber();return n?String(n).padStart(2,"0"):"空きなし";};
+ modal('<h2>予約・注文内容を選択</h2>'+
+ '<section style="background:#f5f8fc;border:1px solid #c8d5e4;border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 9px">① 利用方法</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button type="button" id="chooseDine" style="padding:15px;font-size:19px;background:#eaf8ef">🍴 內用予約</button><button type="button" id="chooseTake" style="padding:15px;font-size:19px;background:#f4edff">🛍 外帶予約</button></div></section>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+ '<section id="dineSection" style="background:#eaf8ef;border:1px solid #9bc8a5;border-radius:12px;padding:12px"><h3 style="margin:0 0 8px">② 桌號を選択</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">'+tableButtons+'</div></section>'+
+ '<section id="takeSection" style="background:#f4edff;border:1px solid #c9b2ed;border-radius:12px;padding:12px"><h3 style="margin:0 0 8px">② 外帶方法を選択</h3><button type="button" id="takeStore" style="width:100%;padding:10px;margin:3px 0">店頭</button><button type="button" id="takePhone" style="width:100%;padding:10px;margin:3px 0">電話</button><div id="phoneWrap" style="display:none;margin-top:8px"><b>電話番号下4桁</b><input id="phoneView" readonly value="'+phoneLast4+'" style="width:100%;padding:10px;font-size:22px;text-align:center;margin:6px 0"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">'+keys+'</div></div></section></div>'+
+ '<section style="background:#fff8e9;border:1px solid #e5d5b8;border-radius:12px;padding:12px;margin-top:12px"><h3 style="margin:0 0 8px">③ 予約時間</h3><input id="pickupTimeInput" type="time" value="'+pickupTime+'" style="width:100%;padding:11px;font-size:18px"></section>'+
+ '<section style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff3d9;border:1px solid #e5bd79;border-radius:12px;padding:12px;margin-top:12px"><div><small>予約番号</small><input id="reservationInput" value="'+reservationNo+'" readonly style="width:100%;font-size:20px;font-weight:900;text-align:center;background:#fff"></div><div><small>外帶傳票番号（予定）</small><input id="ticketPreview" value="'+previewTicket()+'" readonly style="width:100%;font-size:20px;font-weight:900;text-align:center;background:#fff"></div><button type="button" id="reservationInputBtn" style="grid-column:1/-1;padding:9px">予約番号を自動発行</button></section>'+
+ '<div class="modalactions"><button type="button" id="cancelOrderType">取消</button><button type="button" id="confirmOrderType" class="orange" style="flex:1">確定</button></div>');
+ let dm=mode,dt=$("table").value||"1",ty=takeoutType,ph=phoneLast4;
+ const setMode=()=>{$("dineSection").style.opacity=dm==="內用"?"1":".55";$("takeSection").style.opacity=dm==="外帶"?"1":".55";$("ticketPreview").value=dm==="外帶"?previewTicket():"対象外";};
+ if(ty==="電話")$("phoneWrap").style.display="block";
+ $("chooseDine").onclick=()=>{dm="內用";setMode()};
+ $("chooseTake").onclick=()=>{dm="外帶";setMode()};
+ $("modalContent").querySelectorAll(".setup-table").forEach(b=>b.onclick=()=>{dm="內用";dt=b.dataset.table;$("modalContent").querySelectorAll(".setup-table").forEach(x=>x.style.background=x===b?"#bfe7c8":"");setMode()});
+ $("takeStore").onclick=()=>{dm="外帶";ty="店頭";$("phoneWrap").style.display="none";setMode()};
+ $("takePhone").onclick=()=>{dm="外帶";ty="電話";$("phoneWrap").style.display="block";setMode()};
+ $("modalContent").querySelectorAll("[data-phone-key]").forEach(b=>b.onclick=()=>{let k=b.dataset.phoneKey;if(k==="清除")ph="";else if(k==="⌫")ph=ph.slice(0,-1);else if(ph.length<4)ph+=k;$("phoneView").value=ph});
+ $("reservationInputBtn").onclick=()=>{if(!$("reservationInput").value){let seq=Number(read("fujioka_reservation_no",1))||1;reservationNo="R"+String(seq).padStart(3,"0");localStorage.setItem("fujioka_reservation_no",JSON.stringify(seq+1));$("reservationInput").value=reservationNo;}};
+ $("cancelOrderType").onclick=()=>$("modalBack").style.display="none";
+ $("confirmOrderType").onclick=()=>{if(dm==="外帶"&&ty==="電話"&&ph.length!==4){alert("電話番号の下4桁を入力してください");return;}if(dm==="外帶"&&!getNextTicketNumber()){alert("外帶傳票1～10號がすべて使用中です。空き番号ができてから予約してください。");return;}mode=dm;takeoutType=dm==="外帶"?ty:"店頭";phoneLast4=dm==="外帶"&&ty==="電話"?ph:"";reservationNo=$("reservationInput").value.trim();pickupTime=$("pickupTimeInput").value;if(mode==="內用")$("table").value=dt;orderSetupDone=true;updateOrderTypeDisplay();$("modalBack").style.display="none";if(onReady)onReady()};
+ setMode();
+}
+function showOrderTypePopup(onReady){
+ modal('<h2 style="background:#294765;color:white;padding:12px;border-radius:10px">利用方法を選択</h2><p style="font-weight:900;text-align:center;font-size:18px">ご利用方法を選んでください</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px"><button type="button" id="startDine" style="padding:22px 8px;font-size:20px;background:#e8f2ff;border:2px solid #3984d8">🍴<br>內用</button><button type="button" id="startTake" style="padding:22px 8px;font-size:20px;background:#fff1df;border:2px solid #e89a32">🛍<br>外帶</button><button type="button" id="startReserve" style="padding:22px 8px;font-size:20px;background:#eaf7e8;border:2px solid #70b65e">📅<br>予約</button></div><div class="modalactions"><button type="button" id="cancelStart" style="width:100%">閉じる</button></div>');
+ $('cancelStart').onclick=()=>$('modalBack').style.display='none';
+ $('startReserve').onclick=()=>showReservationPopup(onReady);
+ $('startDine').onclick=()=>showNormalOrderDetails('內用',onReady);
+ $('startTake').onclick=()=>showNormalOrderDetails('外帶',onReady);
+}
+function showNormalOrderDetails(kind,onReady){
+ const tables=[1,2,3,7,11,13];
+ const tableButtons=tables.map(n=>'<button type="button" data-normal-table="'+n+'" style="padding:15px;font-size:22px">'+n+'</button>').join('');
+ const keys=[1,2,3,4,5,6,7,8,9,'清除',0,'⌫'].map(n=>'<button type="button" data-normal-key="'+n+'" style="padding:10px;font-size:18px">'+n+'</button>').join('');
+ let chosenTable=$('table').value||'1', chosenType='店頭', digits='';
+ if(kind==='內用'){
+  modal('<h2>內用・桌號選擇</h2><p>桌號を選択してください</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+tableButtons+'</div><div class="modalactions"><button type="button" id="normalBack">戻る</button><button type="button" id="normalConfirm" class="orange" style="flex:1">確認</button></div>');
+  $('modalContent').querySelectorAll('[data-normal-table]').forEach(b=>b.onclick=()=>{chosenTable=b.dataset.normalTable;$('modalContent').querySelectorAll('[data-normal-table]').forEach(x=>x.style.background=x===b?'#bfe7c8':'')});
+ }else{
+  modal('<h2>外帶・注文方法</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button type="button" id="normalStore" style="padding:16px;font-size:19px">🏪 店頭</button><button type="button" id="normalPhone" style="padding:16px;font-size:19px">☎ 電話</button></div><section id="normalPhoneArea" style="display:none;margin-top:12px"><b>電話番号の下4桁</b><input id="normalPhoneDigits" readonly value="" style="width:100%;font-size:22px;text-align:center;margin:7px 0"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">'+keys+'</div></section><div class="modalactions"><button type="button" id="normalBack">戻る</button><button type="button" id="normalConfirm" class="orange" style="flex:1">確認</button></div>');
+  $('normalStore').onclick=()=>{chosenType='店頭';$('normalPhoneArea').style.display='none'};
+  $('normalPhone').onclick=()=>{chosenType='電話';$('normalPhoneArea').style.display='block'};
+  $('modalContent').querySelectorAll('[data-normal-key]').forEach(b=>b.onclick=()=>{const k=b.dataset.normalKey;if(k==='清除')digits='';else if(k==='⌫')digits=digits.slice(0,-1);else if(digits.length<4)digits+=k;$('normalPhoneDigits').value=digits});
+ }
+ $('normalBack').onclick=()=>showOrderTypePopup(onReady);
+ $('normalConfirm').onclick=()=>{
+  if(kind==='外帶'&&chosenType==='電話'&&digits.length!==4){alert('電話番号の下4桁を4桁入力してください');return;}
+  if(kind==='外帶'&&!getNextTicketNumber()){alert('外帶傳票1～10號がすべて使用中です。空き番号ができてから注文してください。');return;}
+  mode=kind;takeoutType=kind==='外帶'?chosenType:'店頭';phoneLast4=kind==='外帶'&&chosenType==='電話'?digits:'';reservationNo='';pickupTime='';if(kind==='內用')$('table').value=chosenTable;orderSetupDone=true;updateOrderTypeDisplay();$('modalBack').style.display='none';if(onReady)onReady();
+ };
+}
+function beginOrderSetup(onReady){if(orderSetupDone||cart.length>0){orderSetupDone=true;if(onReady)onReady();return;}showOrderTypePopup(onReady);}
+
+function chooseSpreadHalf(selectedName){
+ const isThick=selectedName.includes("厚片");
+ const suffix=isThick?"厚片":"抹醬吐司";
+ // 抹醬吐司・厚片の半々選択：指定された10種類。
+ const flavorDefs=[
+  ["巧克力","巧克力"],["草莓","草莓"],["花生醬","花生醬"],["花生顆粒","花生顆粒"],
+  ["奶油","奶油"],["煉乳","煉乳"],["榛果巧克力","榛果巧克力"],["奶酥","奶酥"],
+  ["藍莓","藍莓"],["蒜香","蒜香"]
+ ];
+ const products=flavorDefs.map(([label,prefix])=>{
+  const item=menu.find(c=>c.cat==="抹醬吐司／厚片").items.find(([n])=>n===prefix+suffix);
+  return item?{label,name:item[0],price:item[1]}:null;
+ }).filter(Boolean);
+ const initially=products.findIndex(x=>x.name===selectedName);
+ let selectedIndexes=initially>=0?[initially]:[];
+ const options=products.map((x,i)=>{
+  const fixed=i===initially;
+  return '<label class="addon-option" style="background:'+(fixed?'#e5f4e2':'#fff4dc')+';border-color:'+(fixed?'#79b879':'#e5bd79')+';min-height:58px">'+
+  (fixed?'<span style="display:inline-block;width:24px;text-align:center;color:#26833b;font-weight:900">✓</span>':'<input type="checkbox" data-mix="'+i+'">')+
+  '<span>'+x.label+(fixed?'（選択中）':'')+' <b style="color:#bd3d20">NT$ '+x.price+'</b></span></label>';
+ }).join('');
+ modal('<h2>選擇口味（10種類）</h2><p class="smallnote">選1種は「確定」、2種は「半々」。2種の場合は高い方の価格で計算します。</p>'+ 
+  '<div class="addon-list" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+options+'</div>'+ 
+  '<div id="mixSummary" class="setdrink-summary"></div>'+ 
+  '<div class="modalactions"><button type="button" id="cancelMix">取消</button><button type="button" id="finishMix" class="orange" style="flex:1" disabled>確定</button></div>');
+ const checks=[...$("modalContent").querySelectorAll('[data-mix]')];
+ const update=()=>{
+  let chosen=checks.filter(c=>c.checked);
+  if(initially>=0) chosen=[{dataset:{mix:String(initially)},checked:true},...chosen];
+  if(chosen.length>2){chosen[chosen.length-1].checked=false;chosen=checks.filter(c=>c.checked);}
+  const vals=chosen.map(c=>products[+c.dataset.mix]);
+  const count=vals.length;
+  const total=count?Math.max(...vals.map(x=>x.price)):0;
+  $("mixSummary").textContent=count? '已選：'+vals.map(x=>x.label).join('＋')+(count===2?'（半々）':'')+'　／　價格：'+money(total):'請選擇1種或2種口味';
+  // このポップアップでは半々（2種類）のみ確定可能。
+  $("finishMix").disabled=count!==2;
+  $("finishMix").textContent="確定";
+  $("finishMix").style.opacity=count===2?"1":".45";
+ };
+ checks.forEach(c=>c.onchange=update);
+ $("cancelMix").onclick=()=>$("modalBack").style.display="none";
+ update();
+ const submitMix=(half)=>{
+  const vals=checks.filter(c=>c.checked).map(c=>products[+c.dataset.mix]);
+  if(initially>=0) vals.unshift(products[initially]);
+  if(!half||vals.length!==2)return;
+  const label=vals.map(x=>x.name).join('＋')+(half?'（半々）':'');
+  const price=Math.max(...vals.map(x=>x.price));
+  $("modalBack").style.display="none";
+  add(label,price);
+ };
+ $("finishMix").onclick=()=>{const count=checks.filter(c=>c.checked).length+(initially>=0?1:0);if(count===2)submitMix(true);};
+}
+function addWithAddons(name,price){
+ const isSpreadToast=name.includes("抹醬吐司");
+ const isThick=name.includes("厚片");
+ const spreadToastFlavors=["巧克力","草莓","花生醬","花生顆粒","奶油","煉乳","榛果巧克力","奶酥","藍莓","蒜香"];
+ const showFreeEggs=["吐司","漢堡","總匯"].includes(selected);
+ // 抹醬吐司には味の選択に加えて、加料区の有料加料も表示する。厚片の既存選択は維持。
+ let choices;
+ if(isSpreadToast){
+  choices=[...spreadToastFlavors.map(n=>({name:n,price:0,type:"flavor"})),...addonItems.map(([n,p])=>({name:n,price:p,type:"paid"}))];
+ }else if(isThick){
+  choices=spreadToastFlavors.map(n=>({name:n,price:0,type:"flavor"}));
+ }else{
+  choices=[...addonItems.map(([n,p])=>({name:n,price:p,type:"paid"})),...(showFreeEggs?[{name:"半熟蛋（0元）",price:0,type:"free"},{name:"全熟蛋（0元）",price:0,type:"free"}]:[])];
+ }
+ const opts=choices.map((x,i)=>'<label class="addon-option" style="'+(x.type==="flavor"||x.type==="free"?'background:#eaffdf;border-color:#79c85b;color:#245b24;':'')+'"><input type="checkbox" data-addon="'+i+'"><span>'+x.name+(x.type==="flavor"||x.type==="free"?' <b style="color:#16833b">0元</b>':' <b style="color:#bd3d20">+NT$'+x.price+'</b>')+'</span></label>').join('');
+ const note=(isSpreadToast||isThick)?'<p class="smallnote">口味は1種類または2種類まで選択できます。2種類は半分半分です。抹醬吐司は有料加料も複数選択できます。</p>':'';
+ modal('<h2>加料を選択</h2><p><b>'+name+'</b>　基本価格：'+money(price)+'</p>'+note+'<div class="addon-list">'+opts+'</div><div id="addonTotal" class="setdrink-summary">加料小計：NT$ 0　／　合計：'+money(price)+'</div><div class="modalactions"><button type="button" id="cancelAddonPick">取消</button><button type="button" id="confirmAddonPick" class="orange" style="flex:1">追加</button></div>');
+ const checks=[...$("modalContent").querySelectorAll('[data-addon]')];
+ const update=()=>{
+  let selectedChecks=checks.filter(c=>c.checked);
+  if(isSpreadToast||isThick){
+   const flavors=selectedChecks.filter(c=>choices[+c.dataset.addon].type==="flavor");
+   if(flavors.length>2){flavors[flavors.length-1].checked=false;selectedChecks=checks.filter(c=>c.checked);alert('口味は2種類まで選択できます');}
+  }
+  const sum=checks.filter(c=>c.checked).reduce((a,c)=>a+choices[+c.dataset.addon].price,0);
+  $("addonTotal").textContent='加料小計：'+money(sum)+'　／　合計：'+money(price+sum);
+ };
+ checks.forEach(c=>c.onchange=update);
+ $("cancelAddonPick").onclick=()=>$("modalBack").style.display="none";
+ $("confirmAddonPick").onclick=()=>{
+  const chosen=checks.filter(c=>c.checked).map(c=>choices[+c.dataset.addon]);
+  const sum=chosen.reduce((a,x)=>a+x.price,0);
+  const flavorNames=chosen.filter(x=>x.type==="flavor").map(x=>x.name);
+  const otherNames=chosen.filter(x=>x.type!=="flavor").map(x=>x.name);
+  const details=[];
+  if(flavorNames.length)details.push(flavorNames.join('＋')+(flavorNames.length===2?'（半分半分）':''));
+  if(otherNames.length)details.push(otherNames.join('＋'));
+  const label=details.length?name+"（加料："+details.join('、')+"）":name;
+  $("modalBack").style.display="none";beginOrderSetup(()=>add(label,price+sum));
+ };
+}
+const reductionItems=["不要生菜","不要蕃茄","不要美奶滋","不要醬","不要胡椒","少胡椒","少美奶滋","對切","少醬","不要蛋","只有料","都不要醬料粉","分裝"];
+function addWithReductions(name,price){
+ const opts=reductionItems.map((n,i)=>'<label class="addon-option" style="background:#f3f7ff;border-color:#c7d7f0"><input type="checkbox" data-reduction="'+i+'"><span>'+n+'</span></label>').join('');
+ modal('<h2>減料區</h2><p><b>'+name+'</b></p><div class="addon-list">'+opts+'</div><p class="smallnote">可複數選擇。価格は変わりません。</p><div class="modalactions"><button type="button" id="cancelReduction">取消</button><button type="button" id="confirmReduction" class="orange" style="flex:1">追加</button></div>');
+ $("cancelReduction").onclick=()=>$("modalBack").style.display="none";
+ $("confirmReduction").onclick=()=>{
+  const chosen=[];$("modalContent").querySelectorAll('[data-reduction]:checked').forEach(c=>chosen.push(reductionItems[+c.dataset.reduction]));
+  const label=chosen.length?name+"（"+chosen.join("、")+"）":name;
+  $("modalBack").style.display="none";beginOrderSetup(()=>add(label,price));
+ };
+}
+function addWithAdjustments(name,price){
+ const isSpreadToast=name.includes("抹醬吐司"),isThick=name.includes("厚片");
+ const flavors=["巧克力","草莓","花生醬","花生顆粒","奶油","煉乳","榛果巧克力","奶酥","藍莓","蒜香"];
+ let choices;
+ if(isSpreadToast) choices=[...flavors.map(n=>({name:n,price:0,type:"flavor"})),...addonItems.map(([n,p])=>({name:n,price:p,type:"paid"}))];
+ else if(isThick) choices=flavors.map(n=>({name:n,price:0,type:"flavor"}));
+ else choices=[...addonItems.map(([n,p])=>({name:n,price:p,type:"paid"})),...( ["吐司","漢堡","總匯"].includes(selected)?[{name:"半熟蛋（0元）",price:0,type:"free"},{name:"全熟蛋（0元）",price:0,type:"free"}]:[])];
+ const addOpts=choices.map((x,i)=>'<label class="addon-option"><input type="checkbox" data-combo-addon="'+i+'"><span>'+x.name+(x.price?' <b style="color:#bd3d20">+NT$'+x.price+'</b>':' <b style="color:#16833b">0元</b>')+'</span></label>').join('');
+ const reduceOpts=reductionItems.map((n,i)=>'<label class="addon-option" style="background:#f3f7ff;border-color:#c7d7f0"><input type="checkbox" data-combo-reduction="'+i+'"><span>'+n+'</span></label>').join('');
+ const sectionStyle='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0';
+ modal('<h2>加減料</h2><p><b>'+name+'</b>　基本價格：'+money(price)+'</p><section style="background:#fff5f5;border:2px solid #f2a0a0;border-radius:14px;padding:10px;margin:10px 0"><h3 style="margin:2px 0 8px;color:#c83b25">加料（可多選）</h3><button type="button" id="confirmAddPart" style="display:block;width:min(100%,320px);margin:0 auto 10px;background:#e92323;color:#fff;border:2px solid #bd1010;border-radius:12px;padding:10px;font-size:18px;font-weight:900">確定</button><div style="'+sectionStyle+'">'+addOpts+'</div></section><hr style="border:0;border-top:2px dashed #9bc8e8;margin:14px 0"><section style="background:#f1f8ff;border:2px solid #91c8f5;border-radius:14px;padding:10px;margin:10px 0"><h3 style="margin:2px 0 8px;color:#176fbd">減料（可多選）</h3><div style="'+sectionStyle+'">'+reduceOpts+'</div><button type="button" id="confirmReducePart" style="display:block;width:min(100%,320px);margin:10px auto 0;background:#087fe5;color:#fff;border:2px solid #075fba;border-radius:12px;padding:10px;font-size:18px;font-weight:900">確定</button></section><div id="comboTotal" class="setdrink-summary">加料小計：NT$ 0　／　合計：'+money(price)+'</div><p class="smallnote">減料不另收費。可同時選擇加料及減料；按任一「確定」會一起套用已選項目。</p><div class="modalactions"><button type="button" id="cancelCombo">取消</button></div>');
+ const checks=[...$('modalContent').querySelectorAll('[data-combo-addon]')];
+ const update=()=>{const sum=checks.filter(c=>c.checked).reduce((a,c)=>a+choices[+c.dataset.comboAddon].price,0);$('comboTotal').textContent='加料小計：'+money(sum)+'　／　合計：'+money(price+sum)};
+ checks.forEach(c=>c.onchange=()=>{if((isSpreadToast||isThick)&&choices[+c.dataset.comboAddon].type==='flavor'&&checks.filter(x=>x.checked&&choices[+x.dataset.comboAddon].type==='flavor').length>2){c.checked=false;alert('口味は2種類まで選択できます');}update()});
+ $('cancelCombo').onclick=()=>$('modalBack').style.display='none';
+ const confirmAdjustments=()=>{const adds=checks.filter(c=>c.checked).map(c=>choices[+c.dataset.comboAddon]);const reductions=[...$('modalContent').querySelectorAll('[data-combo-reduction]:checked')].map(c=>reductionItems[+c.dataset.comboReduction]);const sum=adds.reduce((a,x)=>a+x.price,0);const flavorsChosen=adds.filter(x=>x.type==='flavor').map(x=>x.name);const otherAdds=adds.filter(x=>x.type!=='flavor').map(x=>x.name);const parts=[];if(flavorsChosen.length)parts.push(flavorsChosen.join('＋')+(flavorsChosen.length===2?'（半分半分）':''));if(otherAdds.length)parts.push(otherAdds.join('＋'));let label=name;if(parts.length)label+='（加料：'+parts.join('、')+'）';if(reductions.length)label+='（'+reductions.join('、')+'）';$('modalBack').style.display='none';beginOrderSetup(()=>add(label,price+sum));};
+ $('confirmAddPart').onclick=confirmAdjustments;
+ $('confirmReducePart').onclick=confirmAdjustments;
+}
+function renderProducts(){
+ let q=$("search").value.trim().toLowerCase();
+ let items=allItems().filter(x=>(selected==="全部"||x.cat===selected)&&(!q||(x.name+" "+x.cat).toLowerCase().includes(q)));
+ if(selected==="飲料"){
+  let groups=new Map();
+  items.forEach(x=>{
+   let m=x.name.match(/（(小|中|大)）$/),base=m?x.name.replace(/（(小|中|大)）$/,""):x.name;
+   if(!groups.has(base))groups.set(base,{});
+   groups.get(base)[m?m[1]:"單一"]=x;
+  });
+  $("products").className="drink-grid";
+  $("products").innerHTML=[...groups.entries()].map(([base,sizes])=>{
+   let keys=["小","中","大"].filter(k=>sizes[k]);if(!keys.length)keys=["單一"];
+   const tempHtml='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px">'+
+    [["微冰","微"],["常溫","常"],["溫","温"]].map(([label,short])=>
+     '<button type="button" class="temp-btn" data-temp="'+short+'" style="padding:3px 2px;font-size:11px;border-radius:6px;background:#fff;border:1px solid #d5e2da;color:#4a5d52;font-weight:700">'+label+'</button>'
+    ).join("")+'</div>';
+   const sizesHtml=keys.map(k=>{
+    let x=sizes[k];
+    return '<button type="button" class="drink-size" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'"><span>'+(k==="單一"?"單一サイズ":k+"サイズ")+'</span><b>$'+x.price+'</b></button>';
+   }).join("");
+   return '<div class="drink-card"><div class="drink-title">'+base+'</div>'+tempHtml+'<div class="drink-sizes">'+sizesHtml+'</div></div>';
+  }).join("") || '<div class="drink-empty">該当する飲料はありません</div>';
+ }else if(selected==="吐司"){
+  $("products").className="products";
+  $("products").innerHTML=items.map(x=>
+   '<div class="product toast-product">'+
+     '<button type="button" class="toast-order-btn" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'">'+
+       '<span>'+x.name+'</span><span class="price">$'+x.price+'</span>'+
+     '</button>'+
+     '<div class="product-actions"><button type="button" class="crust-btn" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'">去邊</button><button type="button" class="product-adjust-btn" data-adjust-name="'+encodeURIComponent(x.name)+'" data-adjust-price="'+x.price+'">加減料</button><button type="button" class="product-adjust-btn crust-addon-btn" data-adjust-name="'+encodeURIComponent(x.name)+'（去邊）" data-adjust-price="'+x.price+'">去邊＋加減料</button></div>'+
+   '</div>'
+  ).join("") || '<div class="drink-empty">該当する商品はありません</div>';
+ }else{
+  $("products").className="products";
+  $("products").innerHTML=items.map(x=>{
+   if(x.name==="手羽先（單支）"){
+    const fBtns=wingFlavors.map((f,i)=>'<button type="button" class="wing-single" data-flavor="'+i+'" style="padding:7px 4px;font-size:12px">'+f+'</button>').join("");
+    return '<div class="product wing-single-card" style="display:block;padding:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;margin-bottom:8px"><span>手羽先（單支）</span><span class="price">$55</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px">'+fBtns+'</div></div>';
+   }
+   if(x.cat==="抹醬吐司"||x.cat==="厚片"){
+    return '<div class="product toast-product"><button type="button" class="product-order-btn" data-cat="'+encodeURIComponent(x.cat)+'" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'" style="display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;border:0;background:transparent;padding:3px 2px;font-weight:850"><span>'+x.name+'</span><span class="price">$'+x.price+'</span></button><div class="product-actions"><button type="button" class="crust-btn" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'">去邊</button><button type="button" class="product-adjust-btn" data-adjust-name="'+encodeURIComponent(x.name)+'" data-adjust-price="'+x.price+'">加減料</button><button type="button" class="product-adjust-btn crust-addon-btn" data-adjust-name="'+encodeURIComponent(x.name)+'（去邊）" data-adjust-price="'+x.price+'">去邊＋加減料</button><button type="button" class="spread-half-btn" data-half-name="'+encodeURIComponent(x.name)+'" style="grid-column:1/-1;background:#fce8ef;border:1px solid #df9eb3;color:#8d3453">半々</button></div></div>';
+   }
+   return '<div class="product" style="padding:6px 8px;gap:6px;flex-wrap:wrap;"><button type="button" class="product-order-btn" data-cat="'+encodeURIComponent(x.cat)+'" data-name="'+encodeURIComponent(x.name)+'" data-price="'+x.price+'" style="flex:1;min-width:100px;display:flex;justify-content:space-between;align-items:center;text-align:left"><span>'+x.name+'</span><span class="price">$'+x.price+'</span></button>'+(x.cat==="加料區"?'':'<button type="button" class="product-adjust-btn" data-adjust-name="'+encodeURIComponent(x.name)+'" data-adjust-price="'+x.price+'">加減料</button>')+'</div>';
+  }).join("");
+ }
+ $("products").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(b.classList.contains("temp-btn")){
+   const card=b.closest(".drink-card"),wasSelected=b.dataset.selected==="1";
+   card.querySelectorAll(".temp-btn").forEach(t=>{t.dataset.selected="0";t.style.background="#fff";t.style.color="#4a5d52";t.style.borderColor="#d5e2da";});
+   if(!wasSelected){b.dataset.selected="1";b.style.background="#f18a16";b.style.color="#fff";b.style.borderColor="#d36d0b";}
+   return;
+  }
+  if(b.classList.contains("product-adjust-btn")){
+   const name=decodeURIComponent(b.dataset.adjustName||""),price=+b.dataset.adjustPrice;
+   addWithAdjustments(name,price);return;
+  }
+  if(b.classList.contains("product-addon-btn")){
+   const name=decodeURIComponent(b.dataset.addonName||""),price=+b.dataset.addonPrice;
+   beginOrderSetup(()=>addWithAddons(name,price));return;
+  }
+  if(b.classList.contains("product-reduce-btn")){
+   const name=decodeURIComponent(b.dataset.reduceName||""),price=+b.dataset.reducePrice;
+   addWithReductions(name,price);return;
+  }
+  if(b.classList.contains("spread-half-btn")){
+   const name=decodeURIComponent(b.dataset.halfName||"");
+   if(name)beginOrderSetup(()=>chooseSpreadHalf(name));return;
+  }
+  if(b.classList.contains("crust-btn")){
+   let name=decodeURIComponent(b.dataset.name||""),price=+b.dataset.price;
+   if(name)beginOrderSetup(()=>add(name+"（去邊）",price));
+   return;
+  }
+  if(b.classList.contains("wing-single")){let f=wingFlavors[+b.dataset.flavor];add("手羽先（單支・"+f+"）",55);return}
+  let name=decodeURIComponent(b.dataset.name||""),price=+b.dataset.price,cat=decodeURIComponent(b.dataset.cat||"");
+  if(cat==="加料區"){chooseAddonTarget(name,price);return;}
+  if(isNumberedSet(name)){
+   if(name.includes("名古屋風炸雞翅餐"))chooseWingSetFlavors(name,price);
+   else chooseSetDrink(name,price);
+  }else if(name){
+   if(cat==="抹醬吐司"||cat==="厚片"){
+    beginOrderSetup(()=>add(name,price));return;
+   }
+   const card=b.closest(".drink-card"),selTemp=card&&card.querySelector('.temp-btn[data-selected="1"]');
+   if(selTemp){
+    name+="（"+selTemp.dataset.temp+"）";
+    selTemp.dataset.selected="0";selTemp.style.background="#fff";selTemp.style.color="#4a5d52";selTemp.style.borderColor="#d5e2da";
+   }
+   beginOrderSetup(()=>add(name,price));
+  }
+ });
+}
+const wingFlavors=["七味粉海苔口味","海苔口味","海苔黑胡椒口味","黑胡椒口味"];
+function isNumberedSet(name){return /^[1-6]號/.test(name)}
+const setDrinks=menu.find(c=>c.cat==="飲料").items;
+function chooseWingSetFlavors(baseName,price){
+ const opts=wingFlavors.map(f=>'<option>'+f+'</option>').join("");
+ modal('<h2>6號套餐：手羽先2本の味を選択</h2><p>1本目と2本目をそれぞれ選んでください</p>'+
+  '<label style="display:block;margin:12px 0;font-weight:800">1本目の味<br><select id="wingFlavor1" style="width:100%;margin-top:5px;padding:12px">'+opts+'</select></label>'+
+  '<label style="display:block;margin:12px 0;font-weight:800">2本目の味<br><select id="wingFlavor2" style="width:100%;margin-top:5px;padding:12px">'+opts+'</select></label>'+
+  '<div class="modalactions"><button type="button" id="confirmWingSet" class="orange" style="flex:1;padding:13px">次へ：飲料を選ぶ</button></div>');
+ $("confirmWingSet").onclick=()=>{
+  let f1=$("wingFlavor1").value,f2=$("wingFlavor2").value;
+  chooseSetDrink(baseName,price,"（1本目："+f1+"／2本目："+f2+"）");
+ };
+}
+function chooseSetDrink(baseName,basePrice,extraNote){
+ extraNote=extraNote||"";
+ const groups=new Map();
+ setDrinks.forEach((d,i)=>{
+  const m=d[0].match(/（(小|中|大)）$/),size=m?m[1]:"單一";
+  const name=m?d[0].replace(/（(小|中|大)）$/,""):d[0];
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name).push({i,size,price:d[1]});
+ });
+ let chosen=0;
+ const render=()=>{
+  const q=($("setDrinkSearch").value||"").trim().toLowerCase();
+  $("setDrinkGroups").innerHTML=[...groups.entries()].filter(([name,arr])=>
+   (name+" "+arr.map(x=>x.size).join(" ")).toLowerCase().includes(q)
+  ).map(([name,arr])=>{
+   const chHtml=arr.map(x=>{
+    const extra=Math.max(0,x.price-20);
+    return '<button type="button" class="setdrink-choice '+(chosen===x.i?"selected":"")+'" data-drink="'+x.i+'"><span>'+x.size+'</span><b>'+x.price+'元</b><small>'+(extra===0?"套餐內含":"加 "+extra+"元")+'</small></button>';
+   }).join("");
+   return '<div class="setdrink-card"><div class="setdrink-name">'+name+'</div><div class="setdrink-choices">'+chHtml+'</div></div>';
+  }).join("")||'<p class="drink-empty">找不到飲料</p>';
+  $("setDrinkGroups").querySelectorAll("[data-drink]").forEach(b=>b.onclick=()=>{chosen=+b.dataset.drink;render();updateSummary()});
+ };
+ const updateSummary=()=>{
+  const d=setDrinks[chosen],extra=Math.max(0,d[1]-20);
+  $("setDrinkSummary").innerHTML='已選：<b>'+d[0]+'</b><br>飲料差額：'+(extra===0?"0元":"+"+extra+"元")+'　｜　セット合計：<span style="color:#c43b22">'+money(basePrice+extra)+'</span>';
+ };
+ modal('<h2>🥤 セットの飲料を選ぶ</h2><p style="margin:0 0 8px">'+baseName+'</p>'+
+  '<div class="set-drink-note">飲料は1セットにつき1杯。20元分はセット料金に含まれます。</div>'+
+  '<input id="setDrinkSearch" class="setdrink-search" placeholder="飲料名で検索（例：紅茶、奶茶、咖啡）">'+
+  '<div id="setDrinkGroups" class="setdrink-groups"></div>'+
+  '<div id="setDrinkSummary" class="setdrink-summary"></div>'+
+  '<div class="modalactions"><button type="button" id="confirmSetDrink" class="orange" style="flex:1;padding:14px;font-size:17px">この飲料で追加する</button></div>');
+ $("setDrinkSearch").oninput=render;
+ render();updateSummary();
+ $("confirmSetDrink").onclick=()=>{
+  const d=setDrinks[chosen],extra=Math.max(0,d[1]-20);
+  $("modalBack").style.display="none";
+  add(baseName+extraNote+"（附飲料："+d[0]+"／飲料差額："+extra+"元）",basePrice+extra);
+ };
+}
+function add(name,price){let f=cart.find(x=>x.name===name&&x.price===price);if(f)f.qty++;else cart.push({name,price,qty:1});renderCart()}
+function totals(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.min(sub,Math.max(0,+$("discount").value||0)),rate=Math.max(0,Math.min(100,+$("feeRate").value||0))/100,fee=Math.round((sub-disc)*rate);return{sub,disc,fee,total:sub-disc+fee}}
+function renderCart(){
+ let list=$("orderLines");
+ if(!cart.length)list.innerHTML='<p style="text-align:center;color:#888">左側の商品をタップして注文を追加</p>';
+ else list.innerHTML=cart.map((x,i)=>'<div class="line"><div><b>'+x.name+'</b><small>'+money(x.price)+' × '+x.qty+'</small></div><div class="qty"><button type="button" data-minus="'+i+'">−</button><b>'+x.qty+'</b><button type="button" data-plus="'+i+'">＋</button></div><b>'+money(x.price*x.qty)+'</b></div>').join("");
+ list.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{let i=+b.dataset.minus;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);renderCart()});
+ list.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;renderCart()});
+ let t=totals();$("subtotal").textContent=money(t.sub);$("discountView").textContent="- "+money(t.disc);$("service").textContent=money(t.fee);$("grand").textContent=money(t.total);$("orderno").textContent="#"+String(orderNo).padStart(4,"0");
+}
+$("search").oninput=renderProducts;$("discount").oninput=renderCart;$("feeRate").oninput=renderCart;
+// 台湾華語音声入力：認識した注文を確認してからカートへ追加する
+(function setupVoiceInput(){
+ const btn=$("voiceInputBtn");
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!btn)return;
+ if(!SpeechRecognition){btn.title="此瀏覽器不支援語音輸入";btn.onclick=()=>alert("このブラウザは音声入力に対応していません。Chromeまたは対応ブラウザでお試しください。");return;}
+ const normalize=t=>String(t||"").toLowerCase().replace(/[\s　（）()、，,。.!！?？:：]/g,"").replace(/吐司/g,"吐司");
+ const cnNums={零:0,〇:0,一:1,二:2,兩:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
+ function qtyFrom(text){let m=text.match(/([0-9]+|[零〇一二兩两三四五六七八九十]+)\s*(個|份|杯|瓶|碗|片|組|套|個)/);if(!m)return 1;let n=/^\d+$/.test(m[1])?+m[1]:cnNums[m[1]];return Math.max(1,Math.min(20,n||1));}
+ function productKey(name){return normalize(name).replace(/（小）|（中）|（大）|小|中|大/g,"");}
+ function parseTranscript(text){
+  const catalog=allItems().filter(x=>x.cat!=="加料區");
+  const chunks=String(text).split(/[，,、。；;\n]+/).map(x=>x.trim()).filter(Boolean);
+  const found=[],miss=[];
+  for(const chunk of chunks){
+   const q=qtyFrom(chunk),c=normalize(chunk);
+   let matches=catalog.filter(x=>{const k=productKey(x.name);return k.length>=2&&c.includes(k);});
+   if(!matches.length){
+    // 飲料サイズの「大冰紅茶」など、サイズ語を除いた名前でも照合
+    const simplified=c.replace(/微冰|少冰|去冰|常溫|溫|熱|大冰|中冰|小冰|大|中|小/g,"");
+    matches=catalog.filter(x=>x.cat==="飲料"&&simplified.includes(productKey(x.name)));
+   }
+   if(matches.length){matches.sort((a,b)=>productKey(b.name).length-productKey(a.name).length);const item=matches[0];const existing=found.find(x=>x.name===item.name&&x.price===item.price);if(existing)existing.qty+=q;else found.push({...item,qty:q,temperature:(/微冰|少冰|去冰/.test(chunk)?"微":/常溫/.test(chunk)?"常":/溫/.test(chunk)?"温":"")});}
+   else miss.push(chunk);
+  }
+  return {found,miss};
+ }
+ btn.onclick=()=>{
+  const rec=new SpeechRecognition();rec.lang="zh-TW";rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+  btn.classList.add("listening");btn.textContent="●";btn.disabled=true;
+  rec.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript||"";const parsed=parseTranscript(transcript);const rows=parsed.found.map((x,i)=>'<div class="line"><div><b>'+x.name+(x.temperature?'（'+x.temperature+'）':'')+'</b><small>'+money(x.price)+' × '+x.qty+'</small></div><b>'+money(x.price*x.qty)+'</b></div>').join("");
+   const miss=parsed.miss.length?'<p style="color:#b22">未識別：'+parsed.miss.join("、")+'</p>':'';
+   modal('<h2>語音辨識確認</h2><p>辨識內容：<b>'+transcript.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</b></p>'+(rows||'<p>商品を特定できませんでした。商品名を言い直してください。</p>')+miss+'<p style="font-weight:900">追加予定合計：'+money(parsed.found.reduce((a,x)=>a+x.price*x.qty,0))+'</p><div class="modalactions"><button type="button" id="voiceCancel">取消</button><button type="button" id="voiceConfirm" class="orange" '+(!parsed.found.length?'disabled':'')+'>確認して注文に追加</button></div>');
+   $("voiceCancel").onclick=()=>$("modalBack").style.display="none";
+   $("voiceConfirm").onclick=()=>{parsed.found.forEach(x=>{for(let i=0;i<x.qty;i++)add(x.name+(x.temperature?'（'+x.temperature+'）':''),x.price)});$("modalBack").style.display="none";};
+  };
+  rec.onerror=e=>{alert(e.error==="not-allowed"?"マイクの使用を許可してください。":"音声を認識できませんでした。もう一度お試しください。");};
+  rec.onend=()=>{btn.classList.remove("listening");btn.textContent="🎤";btn.disabled=false;};
+  try{rec.start();}catch(e){btn.classList.remove("listening");btn.textContent="🎤";btn.disabled=false;alert("音声入力を開始できませんでした。HTTPS接続とマイク設定をご確認ください。");}
+ };
+})();
+function setMode(m){mode=m;orderSetupDone=true;updateOrderTypeDisplay();}
+$("dine").onclick=()=>showOrderTypePopup();$("takeout").onclick=()=>showOrderTypePopup();$("orderTypeBtn").onclick=()=>showOrderTypePopup();
+$("table").oninput=updateOrderTypeDisplay;
+document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{payment=b.dataset.pay;document.querySelectorAll("[data-pay]").forEach(x=>x.classList.toggle("active",x===b))});
+$("clear").onclick=()=>{if(cart.length&&confirm("注文をすべて削除しますか？")){cart=[];orderSetupDone=false;pickupTime="";renderCart()}};
+$("undo").onclick=()=>{cart.pop();renderCart()};
+$("print").onclick=()=>{if(!cart.length){alert("印刷する注文がありません");return}window.print()};
+function modal(content){$("modalContent").innerHTML=content;$("modalBack").style.display="flex"}
+$("closeModal").onclick=()=>$("modalBack").style.display="none";
+function renderUnifiedHistory(){
+ const rows=sales.slice().sort((a,b)=>b.no-a.no).map(s=>{
+  const kitchen=pendingOrders.find(o=>String(o.id)===String(s.kitchenId))||pendingOrders.find(o=>String(o.no)===String(s.no)&&o.date===s.date);
+  const status=kitchen?.status||"厨房記録なし";
+  const details=s.items.map((it,i)=>'<div style="display:flex;justify-content:space-between;gap:8px"><span>'+it.name+' × '+it.qty+'</span><b>'+money(it.price*it.qty)+'</b></div>').join('');
+  return '<article class="history-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+s.no+'　'+s.mode+(s.takeoutType?'（'+s.takeoutType+(s.phoneLast4?' '+s.phoneLast4:'')+'）':'')+(s.pickupTime?'（予約 '+s.pickupTime+'）':'')+(s.reservationNo?'（予約番号 '+s.reservationNo+'）':'')+'</b><b>'+money(s.total)+'</b></div><small>'+s.date+'　／　'+(s.mode==='內用'?'テーブル '+s.table:'持ち帰り')+'　／　厨房：'+status+'</small><div style="margin-top:7px">'+details+'</div><div class="history-actions"><button type="button" data-edit-sale="'+s.no+'">内容変更</button><button type="button" data-delete-sale="'+s.no+'" style="color:#b22">1件削除</button></div></article>';
+ }).join('');
+ const salesTotal=sales.reduce((sum,x)=>sum+Number(x.total||0),0);
+ modal('<h2>売上・厨房 統合履歴</h2><p>注文ごとに会計内容と厨房の調理状況を表示します。保存件数：'+sales.length+'件</p><p style="font-size:22px;font-weight:900;color:#b33b24">売上合計：'+money(salesTotal)+'</p>'+(rows||'<p>履歴はありません。</p>')+'<div class="modalactions"><button type="button" id="deleteAllHistory" style="color:#b22">全履歴削除</button></div>');
+ $("modalContent").querySelectorAll('[data-delete-sale]').forEach(b=>b.onclick=()=>{const no=+b.dataset.deleteSale;if(!confirm('注文 #'+no+' の履歴を削除しますか？'))return;const sale=sales.find(x=>+x.no===no);sales=sales.filter(x=>+x.no!==no);if(sale?.kitchenId)pendingOrders=pendingOrders.filter(o=>String(o.id)!==String(sale.kitchenId));save();localStorage.setItem('fujioka_pending_orders',JSON.stringify(pendingOrders));renderPendingOrders();renderUnifiedHistory();});
+ $("modalContent").querySelectorAll('[data-edit-sale]').forEach(b=>b.onclick=()=>editHistoryOrder(+b.dataset.editSale));
+ $("deleteAllHistory").onclick=()=>{if(!confirm('売上履歴と厨房履歴をすべて削除します。この操作は取り消せません。'))return;sales=[];pendingOrders=[];save();localStorage.setItem('fujioka_pending_orders','[]');renderPendingOrders();$("modalBack").style.display='none';};
+}
+function editHistoryOrder(no){
+ const sale=sales.find(x=>+x.no===no);if(!sale)return;
+ let draft=sale.items.map(x=>({...x}));
+ const draw=()=>{const total=draft.reduce((a,x)=>a+x.price*x.qty,0);$("editHistoryItems").innerHTML=draft.map((x,i)=>'<div class="line"><div><b>'+x.name+'</b><small>'+money(x.price)+' × '+x.qty+'</small></div><div class="qty"><button type="button" data-edit-minus="'+i+'">−</button><b>'+x.qty+'</b><button type="button" data-edit-plus="'+i+'">＋</button></div><button type="button" data-edit-remove="'+i+'" class="del">削除</button></div>').join('');$("editHistoryTotal").textContent=money(total);$("modalContent").querySelectorAll('[data-edit-minus]').forEach(b=>b.onclick=()=>{let i=+b.dataset.editMinus;draft[i].qty--;if(draft[i].qty<=0)draft.splice(i,1);draw()});$("modalContent").querySelectorAll('[data-edit-plus]').forEach(b=>b.onclick=()=>{draft[+b.dataset.editPlus].qty++;draw()});$("modalContent").querySelectorAll('[data-edit-remove]').forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.editRemove,1);draw()});};
+ modal('<h2>注文 #'+no+' の内容変更</h2><button type="button" id="editModePopup" style="width:100%;padding:12px;margin-bottom:10px">店內・外帶・電話・予約を変更</button><div id="editHistoryItems"></div><p>新しい小計：<b id="editHistoryTotal"></b></p><div class="modalactions"><button type="button" id="cancelHistoryEdit">戻る</button><button type="button" id="saveHistoryEdit" class="orange" style="flex:1">変更を保存</button></div>');
+ draw();$("editModePopup").onclick=()=>{
+  const old={mode,takeoutType,phoneLast4,reservationNo,pickupTime,table:$("table").value};
+  mode=sale.mode||"內用";takeoutType=sale.takeoutType||"店頭";phoneLast4=sale.phoneLast4||"";reservationNo=sale.reservationNo||"";pickupTime=sale.pickupTime||"";if(sale.table)$("table").value=sale.table;
+  showOrderTypePopup(()=>{
+   sale.mode=mode;sale.table=mode==="內用"?$("table").value:"";sale.takeoutType=takeoutType;sale.phoneLast4=phoneLast4;sale.reservationNo=reservationNo;sale.pickupTime=pickupTime;
+   const k=pendingOrders.find(o=>String(o.id)===String(sale.kitchenId));if(k){k.mode=sale.mode;k.table=sale.table;k.takeoutType=takeoutType;k.phoneLast4=phoneLast4;k.reservationNo=reservationNo;k.pickupTime=pickupTime;}
+   mode=old.mode;takeoutType=old.takeoutType;phoneLast4=old.phoneLast4;reservationNo=old.reservationNo;pickupTime=old.pickupTime;$("table").value=old.table;updateOrderTypeDisplay();save();localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));renderPendingOrders();
+  });
+ };
+ $("cancelHistoryEdit").onclick=renderUnifiedHistory;
+ $("saveHistoryEdit").onclick=()=>{if(!draft.length){alert('商品がありません。削除する場合は1件削除を使ってください。');return;}const oldSub=sale.items.reduce((a,x)=>a+x.price*x.qty,0),newSub=draft.reduce((a,x)=>a+x.price*x.qty,0);sale.items=draft.map(x=>({...x}));sale.subtotal=newSub;sale.total=Math.max(0,newSub-(sale.discount||0))+(sale.fee||0);const k=pendingOrders.find(o=>String(o.id)===String(sale.kitchenId))||pendingOrders.find(o=>+o.no===no);if(k){k.items=draft.map(x=>({...x}));k.total=sale.total;}save();localStorage.setItem('fujioka_pending_orders',JSON.stringify(pendingOrders));renderPendingOrders();renderUnifiedHistory();};
+}
+$("historyBtn").onclick=renderUnifiedHistory;
+$("takeoutTicketsBtn").onclick=renderTakeoutTickets;
+
+$("settings").onclick=()=>modal('<h2>設定</h2><p>サービス料率は注文画面の入力欄で変更できます。</p><p>売上データはこのブラウザのローカル保存領域に保存されます。同じ端末・同じブラウザでご利用ください。</p><p>バックアップは「CSV出力」から保存してください。</p>');
+$("exportBtn").onclick=()=>{let head=["order","datetime","mode","table","payment","item","qty","unit_price","line_total","order_total"];let rows=[head,...sales.flatMap(s=>s.items.map(i=>[s.no,s.date,s.mode,s.table,s.payment,i.name,i.qty,i.price,i.qty*i.price,s.total]))];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fujioka_sales.csv";a.click();URL.revokeObjectURL(url)};
+let pendingOrders=read("fujioka_pending_orders",[]);
+function sendToSheet(action,payload){
+ if(!SHEETS_WEB_APP_URL.startsWith("https://script.google.com/")) return false;
+ const form=$("sheetForm");form.action=SHEETS_WEB_APP_URL;
+ form.elements.action.value=action;
+ form.elements.payload.value=JSON.stringify(payload);
+ form.submit();return true;
+}
+function getUsedTicketNumbers(){
+ const used=new Set();
+ pendingOrders.forEach(o=>{if(o.mode==="外帶" && o.ticketNo && o.pickupCompleted!==true)used.add(Number(o.ticketNo));});
+ return used;
+}
+function getNextTicketNumber(){const used=getUsedTicketNumbers();for(let n=1;n<=10;n++)if(!used.has(n))return n;return null;}
+function renderTakeoutTickets(){
+ const active=pendingOrders.filter(o=>o.mode==="外帶" && o.ticketNo && o.pickupCompleted!==true).sort((a,b)=>Number(a.ticketNo)-Number(b.ticketNo));
+ const cards=[];
+ for(let n=1;n<=10;n++){
+  const o=active.find(x=>Number(x.ticketNo)===n);
+  if(!o){cards.push('<div class="ticket-empty"><h3>傳票 '+n+'</h3><b>空き</b></div>');continue;}
+  const items=(o.items||[]).map(x=>x.name+' × '+x.qty).join(' ／ ');
+  cards.push('<article class="ticket-card"><h3>傳票 '+n+'</h3><b>準備中</b><p style="margin:7px 0"><small>'+o.date+'</small></p><div>'+items+'</div><button type="button" data-pickup-done="'+o.id+'">完成取餐</button></article>');
+ }
+ modal('<h2>外帶傳票管理</h2><p>外帶訂單自動分配 1～10 號。完成取餐後，號碼會重新開放使用。</p><div class="ticket-grid">'+cards.join('')+'</div>');
+ $("modalContent").querySelectorAll('[data-pickup-done]').forEach(b=>b.onclick=()=>{
+  const o=pendingOrders.find(x=>String(x.id)===String(b.dataset.pickupDone));if(!o)return;
+  if(!confirm('傳票 '+o.ticketNo+' 號已完成取餐？'))return;
+  o.pickupCompleted=true;o.pickupCompletedAt=new Date().toLocaleString();
+  localStorage.setItem('fujioka_pending_orders',JSON.stringify(pendingOrders));
+  const sale=sales.find(x=>String(x.kitchenId)===String(o.id));if(sale){sale.pickupCompleted=true;sale.pickupCompletedAt=o.pickupCompletedAt;save();}
+  renderPendingOrders();renderTakeoutTickets();
+ });
+}
+function renderPendingOrders(){
+ const box=$("pendingOrders");
+ const activeOrders=pendingOrders.filter(o=>o.status!=="調理完了");
+ if(!activeOrders.length){box.innerHTML='<small style="color:#888">現在調理中の注文はありません</small>';return}
+ box.innerHTML=activeOrders.map(o=>{
+  const itemsText=o.items.map(x=>x.name+" × "+x.qty).join(" ／ ");
+  const tableText=o.table?("・桌號 "+o.table):"";
+  const takeoutInfo=o.mode==="外帶"?("・"+(o.takeoutType||"店頭")+(o.ticketNo?"・外帶傳票 "+o.ticketNo+"號":"")+(o.phoneLast4?"・末四碼 "+o.phoneLast4:"")+(o.reservationNo?"・予約番号 "+o.reservationNo:"")+(o.pickupTime?"・予約 "+o.pickupTime:"")):"";
+  return '<div style="background:#fff9eb;border:1px solid #e5bd79;border-radius:9px;padding:8px;margin-bottom:6px">'+
+   '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap"><b>#'+o.no+'　'+o.mode+tableText+takeoutInfo+'</b><span style="font-size:12px;font-weight:900;padding:4px 8px;border-radius:12px;background:#fff0c2;color:#8a5a00">現在調理中</span></div>'+
+   '<small>'+itemsText+'</small>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" data-change-mode="'+o.id+'" style="background:#fff3dc;border:2px solid #c58b32;color:#65410a;padding:8px 12px;font-weight:900">內用／外帶変更</button><button type="button" data-done="'+o.id+'" style="background:#246b4a;color:white;border:0;border-radius:7px;padding:8px 12px">調理完了</button></div>'+
+  '</div>';
+ }).join("");
+ box.querySelectorAll('[data-change-mode]').forEach(b=>b.onclick=()=>changeCookingOrderMode(b.dataset.changeMode));
+
+ box.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.done;
+  if(!confirm('この注文を「調理完了」にしますか？'))return;
+  sendToSheet("complete",{id});
+  const order=pendingOrders.find(x=>String(x.id)===String(id));
+  if(order)order.status='調理完了';
+  localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));
+  renderPendingOrders();
+ });
+}
+
+function changeCookingOrderMode(id){
+ const o=pendingOrders.find(x=>String(x.id)===String(id));if(!o||o.status==='調理完了'){alert('調理完了後は変更できません。');return;}
+ const tables=[1,2,3,7,11,13];const tableOptions=tables.map(n=>'<option value="'+n+'" '+(String(o.table||'1')===String(n)?'selected':'')+'>'+n+'</option>').join('');
+ const pad=[1,2,3,4,5,6,7,8,9,'清除',0,'⌫'].map(k=>'<button type="button" data-mode-key="'+k+'" style="padding:10px;font-size:18px">'+k+'</button>').join('');
+ modal('<h2>調理中訂單：內用／外帶変更</h2><p>注文 #'+o.no+'　現在：'+o.mode+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" id="editModeDine" style="padding:13px">內用</button><button type="button" id="editModeTakeout" style="padding:13px">外帶</button></div><section id="editDinePanel" style="display:none;margin-top:12px"><b>桌號を選択</b><select id="editDineTable" style="width:100%;padding:10px;margin-top:6px">'+tableOptions+'</select><button type="button" id="saveEditDine" class="orange" style="width:100%;margin-top:10px">確認變更為內用</button></section><section id="editTakeoutPanel" style="display:none;margin-top:12px"><b>外帶方法</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><button type="button" id="editTakeoutStore">店頭</button><button type="button" id="editTakeoutPhone">電話</button></div><div id="editPhonePanel" style="display:none;margin-top:8px"><label>電話末四碼<input id="editPhoneLast4" inputmode="numeric" maxlength="4" value="'+(o.phoneLast4||'')+'" style="width:100%;font-size:22px;letter-spacing:8px;padding:8px"></label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px">'+pad+'</div></div><button type="button" id="saveEditTakeout" class="orange" style="width:100%;margin-top:10px">確認變更為外帶</button></section><button type="button" id="cancelModeChange" style="width:100%;margin-top:12px">取消</button>');
+ let takeoutKind='店頭';$('editModeDine').onclick=()=>{$('editDinePanel').style.display='block';$('editTakeoutPanel').style.display='none'};$('editModeTakeout').onclick=()=>{$('editTakeoutPanel').style.display='block';$('editDinePanel').style.display='none'};$('editTakeoutStore').onclick=()=>{takeoutKind='店頭';$('editPhonePanel').style.display='none'};$('editTakeoutPhone').onclick=()=>{takeoutKind='電話';$('editPhonePanel').style.display='block'};
+ $('modalContent').querySelectorAll('[data-mode-key]').forEach(b=>b.onclick=()=>{const input=$('editPhoneLast4');let v=input.value||'',k=b.dataset.modeKey;if(k==='清除')v='';else if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;input.value=v});
+ $('saveEditDine').onclick=()=>{o.mode='內用';o.table=$('editDineTable').value;o.takeoutType='店頭';o.phoneLast4='';o.ticketNo=null;saveChanged()};
+ $('saveEditTakeout').onclick=()=>{let last4='';if(takeoutKind==='電話'){last4=$('editPhoneLast4').value.replace(/\D/g,'');if(last4.length!==4){alert('電話末四碼を4桁入力してください');return}}if(o.mode!=='外帶'||!o.ticketNo){const n=getNextTicketNumber();if(n===null){alert('外帶傳票1～10號がすべて使用中です。先に取餐を完了してください。');return}o.ticketNo=n}o.mode='外帶';o.table='';o.takeoutType=takeoutKind;o.phoneLast4=last4;saveChanged()};
+ $('cancelModeChange').onclick=()=>$('modalBack').style.display='none';
+ function saveChanged(){const sale=sales.find(x=>String(x.kitchenId)===String(o.id));if(sale)Object.assign(sale,{mode:o.mode,table:o.table,takeoutType:o.takeoutType,phoneLast4:o.phoneLast4,ticketNo:o.ticketNo});localStorage.setItem('fujioka_pending_orders',JSON.stringify(pendingOrders));save();sendToSheet('update',o);$('modalBack').style.display='none';renderPendingOrders();renderTakeoutTickets()}
+}
+window.receiveKitchenStatuses=function(statuses){
+ let changed=false;
+ pendingOrders.forEach(o=>{
+  const status=statuses&&statuses[String(o.id)];
+  if(status && o.status!==status){o.status=status;changed=true;}
+ });
+ if(changed){localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));renderPendingOrders();}
+};
+function refreshKitchenStatuses(){
+ if(!pendingOrders.length)return;
+ const ids=pendingOrders.map(o=>String(o.id));
+ const url=SHEETS_WEB_APP_URL+'?action=statuses&ids='+encodeURIComponent(ids.join(','))+'&callback=receiveKitchenStatuses';
+ const script=document.createElement('script');
+ script.src=url;
+ script.onerror=()=>script.remove();
+ script.onload=()=>script.remove();
+ document.head.appendChild(script);
+}
+$("checkout").onclick=()=>{
+ if(!cart.length){alert("商品を選択してください");return;}
+ const t=totals();
+ if(t.total<0){alert("割引額を確認してください");return;}
+ const summary=cart.map(x=>x.name+' × '+x.qty).join('\n');
+ const modeText=mode==='內用'?'內用・桌號 '+$("table").value:'外帶・'+takeoutType+(phoneLast4?'・電話末四碼 '+phoneLast4:'')+(pickupTime?'・予約 '+pickupTime:'')+(reservationNo?'・予約番号 '+reservationNo:'');
+ const assignedTicket=mode==='外帶'?getNextTicketNumber():null;
+ if(mode==='外帶' && assignedTicket===null){alert("外帶傳票 1～10 號目前都在使用中。完成取餐後才能新增外帶訂單。");return;}
+ if(!confirm('【注文内容確認】\n'+summary+'\n\n'+modeText+(assignedTicket?'\n外帶傳票：'+assignedTicket+'號':'')+'\n合計 '+money(t.total)+' / '+payment+'\n\nこの内容で確定し、厨房へ送信しますか？'))return;
+ // 二重押し防止。注文内容を先にローカル保存し、送信処理の影響でカートが残らないようにする。
+ const checkoutButton=$("checkout");
+ if(checkoutButton.disabled)return;
+ checkoutButton.disabled=true;
+ const committedItems=cart.map(x=>({...x}));
+ const sale={no:orderNo,date:new Date().toLocaleString(),mode,table:mode==='內用'?$("table").value:'',takeoutType,phoneLast4,reservationNo,pickupTime,payment,ticketNo:assignedTicket,items:committedItems,subtotal:t.sub,discount:t.disc,fee:t.fee,total:t.total};
+ const kitchenOrder={id:Date.now()+"_"+orderNo,no:orderNo,date:sale.date,mode,table:sale.table,takeoutType,phoneLast4,reservationNo,pickupTime,payment,ticketNo:assignedTicket,pickupCompleted:false,items:committedItems.map(x=>({...x})),total:sale.total,status:"送信待ち"};
+ sale.kitchenId=kitchenOrder.id;
+ // まず端末内に注文を確定保存し、画面のカートを空にする。
+ sales.push(sale);
+ pendingOrders.unshift(kitchenOrder);
+ orderNo++;
+ cart=[];orderSetupDone=false;mode="內用";$("table").value=1;pickupTime="";takeoutType="店頭";phoneLast4="";reservationNo="";updateOrderTypeDisplay();$("discount").value=0;
+ try{
+  save();
+  localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));
+  renderCart();renderPendingOrders();
+  // GASへの送信は隠しiframe経由。端末内の注文保存・カート消去とは独立して実行。
+  sendToSheet("add",kitchenOrder);
+  kitchenOrder.status="未完了";
+  localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));
+  renderPendingOrders();
+ }catch(err){
+  // 送信または描画に問題があっても、注文データを端末内に残す。
+  try{save();localStorage.setItem("fujioka_pending_orders",JSON.stringify(pendingOrders));}catch(e){}
+  alert("注文はこの端末に保存しました。厨房への送信状態を確認してください。注文内容は消去していません。");
+ }finally{
+  checkoutButton.disabled=false;
+ }
+};
+$("clock").textContent=new Date().toLocaleString();renderCats();renderProducts();renderCart();renderPendingOrders();updateOrderTypeDisplay();refreshKitchenStatuses();setInterval(refreshKitchenStatuses,5000);
+</script></body></html>
